@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI Calculator – Founder: Diksha</title>
+<meta name="description" content="Free BMI calculator. Enter your height and weight in metric or imperial units to see your Body Mass Index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef3f6;
+    --surface: #ffffff;
+    --ink: #12343b;
+    --muted: #4f6a70;
+    --line: #c9d7dc;
+    --accent: #12343b;
+    --under: #4a8fd1;
+    --normal: #2f9e72;
+    --over: #e0a00f;
+    --obese: #d4523a;
+    --focus: #f2b01e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e2227;
+      --surface: #143037;
+      --ink: #e9f2f4;
+      --muted: #9db6bb;
+      --line: #2b4a52;
+      --accent: #f2b01e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  /* Founder bar */
+  .founder {
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    padding: 12px 16px;
+    font-size: 1rem;
+    letter-spacing: .01em;
+  }
+  .founder strong { font-weight: 800; font-size: 1.1rem; }
+  @media (prefers-color-scheme: dark) {
+    .founder { background: #091a1e; color: var(--ink); }
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 64px;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 4.2rem);
+    line-height: 1;
+    margin: 0 0 12px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .lede { color: var(--muted); max-width: 52ch; margin: 0 0 36px; font-size: 1.1rem; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 800px) {
+    .layout { grid-template-columns: 5fr 6fr; gap: 32px; align-items: start; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  /* Unit toggle */
+  .units {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .units button {
+    font: inherit;
+    font-weight: 600;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .units button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  @media (prefers-color-scheme: dark) {
+    .units button[aria-pressed="true"] { background: var(--accent); color: #0e2227; }
+  }
+
+  .field { margin-bottom: 18px; }
+  .field > label, .field > .label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  input[type="number"] {
+    width: 100%;
+    font: inherit;
+    font-size: 1.15rem;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .suffix { font-size: .85rem; color: var(--muted); margin-top: 4px; display: block; }
+
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .actions { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-main, .btn-reset {
+    font: inherit;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 13px 20px;
+    cursor: pointer;
+  }
+  .btn-main { flex: 1; border: 0; background: var(--ink); color: var(--bg); }
+  .btn-reset { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+  @media (prefers-color-scheme: dark) {
+    .btn-main { background: var(--accent); color: #0e2227; }
+  }
+
+  .error { color: var(--obese); font-weight: 600; min-height: 1.5em; margin: 12px 0 0; }
+  @media (prefers-color-scheme: dark) { .error { color: #ff8f78; } }
+
+  /* Result */
+  .result-empty { color: var(--muted); margin: 0; }
+  .bmi-value { font-size: clamp(4rem, 14vw, 6.5rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; margin: 0; }
+  .bmi-label { font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+  .category { font-size: 1.5rem; font-weight: 800; margin: 6px 0 4px; }
+  .category-note { color: var(--muted); margin: 0 0 28px; }
+
+  /* Gauge */
+  .gauge { position: relative; margin: 0 4px 44px; }
+  .bar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; }
+  .bar span:nth-child(1) { width: 28.33%; background: var(--under); }
+  .bar span:nth-child(2) { width: 21.67%; background: var(--normal); }
+  .bar span:nth-child(3) { width: 16.67%; background: var(--over); }
+  .bar span:nth-child(4) { width: 33.33%; background: var(--obese); }
+  .marker {
+    position: absolute;
+    top: -8px;
+    width: 4px;
+    height: 34px;
+    margin-left: -2px;
+    background: var(--ink);
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--surface);
+    left: 0;
+    transition: left .5s ease;
+  }
+  @media (prefers-color-scheme: dark) { .marker { background: #fff; } }
+  .tick {
+    position: absolute;
+    top: 26px;
+    transform: translateX(-50%);
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) { .marker { transition: none; } }
+
+  .legend { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: .92rem; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+
+  .disclaimer {
+    margin-top: 32px;
+    font-size: .9rem;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 0 20px 32px; }
+</style>
+</head>
+<body>
+
+<div class="founder">Founder: <strong>Diksha</strong></div>
+
+<main>
+  <h1>BMI Calculator</h1>
+  <p class="lede">Enter your height and weight to find your Body Mass Index and see where it falls on the scale.</p>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden" style="position:absolute;left:-9999px">Enter your measurements</h2>
+
+      <div class="units" role="group" aria-label="Units">
+        <button type="button" id="btn-metric" aria-pressed="true">Metric (cm, kg)</button>
+        <button type="button" id="btn-imperial" aria-pressed="false">Imperial (ft, lb)</button>
+      </div>
+
+      <div id="metric-fields">
+        <div class="field">
+          <label for="cm">Height</label>
+          <input type="number" id="cm" inputmode="decimal" min="50" max="260" step="any" placeholder="e.g. 165">
+          <span class="suffix">centimetres</span>
+        </div>
+        <div class="field">
+          <label for="kg">Weight</label>
+          <input type="number" id="kg" inputmode="decimal" min="10" max="500" step="any" placeholder="e.g. 60">
+          <span class="suffix">kilograms</span>
+        </div>
+      </div>
+
+      <div id="imperial-fields" hidden>
+        <div class="field">
+          <span class="label" id="height-imp-label">Height</span>
+          <div class="row" role="group" aria-labelledby="height-imp-label">
+            <div>
+              <input type="number" id="ft" inputmode="numeric" min="1" max="8" step="1" placeholder="5" aria-label="Feet">
+              <span class="suffix">feet</span>
+            </div>
+            <div>
+              <input type="number" id="in" inputmode="decimal" min="0" max="11.99" step="any" placeholder="6" aria-label="Inches">
+              <span class="suffix">inches</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lb">Weight</label>
+          <input type="number" id="lb" inputmode="decimal" min="22" max="1100" step="any" placeholder="e.g. 140">
+          <span class="suffix">pounds</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-main" id="calc">Calculate BMI</button>
+        <button type="button" class="btn-reset" id="reset">Clear</button>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+    </section>
+
+    <section class="panel" aria-live="polite" aria-labelledby="result-title">
+      <h2 id="result-title" class="bmi-label">Your BMI</h2>
+      <p class="result-empty" id="empty">Fill in your height and weight, then select Calculate BMI.</p>
+
+      <div id="result" hidden>
+        <p class="bmi-value" id="bmi">0</p>
+        <p class="category" id="cat"></p>
+        <p class="category-note" id="note"></p>
+
+        <div class="gauge" aria-hidden="true">
+          <div class="bar"><span></span><span></span><span></span><span></span></div>
+          <div class="marker" id="marker"></div>
+          <span class="tick" style="left:28.33%">18.5</span>
+          <span class="tick" style="left:50%">25</span>
+          <span class="tick" style="left:66.67%">30</span>
+        </div>
+
+        <ul class="legend">
+          <li><span class="dot" style="background:var(--under)"></span>Underweight: below 18.5</li>
+          <li><span class="dot" style="background:var(--normal)"></span>Healthy range: 18.5 to 24.9</li>
+          <li><span class="dot" style="background:var(--over)"></span>Overweight: 25 to 29.9</li>
+          <li><span class="dot" style="background:var(--obese)"></span>Obese: 30 and above</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <p class="disclaimer">BMI is a general screening number. It does not measure body fat, muscle, age, or overall health. For personal advice, talk to a doctor or a registered dietitian.</p>
+</main>
+
+<footer>&copy; <span id="year"></span> BMI Calculator &middot; Founder: Diksha</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var unit = "metric";
+
+  $("year").textContent = new Date().getFullYear();
+
+  function setUnit(u) {
+    unit = u;
+    $("btn-metric").setAttribute("aria-pressed", u === "metric");
+    $("btn-imperial").setAttribute("aria-pressed", u === "imperial");
+    $("metric-fields").hidden = u !== "metric";
+    $("imperial-fields").hidden = u !== "imperial";
+    $("error").textContent = "";
+  }
+  $("btn-metric").addEventListener("click", function () { setUnit("metric"); });
+  $("btn-imperial").addEventListener("click", function () { setUnit("imperial"); });
+
+  function category(bmi) {
+    if (bmi < 18.5) return { name: "Underweight", color: "var(--under)", note: "Your BMI is below the healthy range." };
+    if (bmi < 25) return { name: "Healthy weight", color: "var(--normal)", note: "Your BMI is in the healthy range." };
+    if (bmi < 30) return { name: "Overweight", color: "var(--over)", note: "Your BMI is above the healthy range." };
+    return { name: "Obese", color: "var(--obese)", note: "Your BMI is well above the healthy range." };
+  }
+
+  function calculate() {
+    var err = $("error");
+    err.textContent = "";
+    var heightM, weightKg;
+
+    if (unit === "metric") {
+      var cm = parseFloat($("cm").value);
+      var kg = parseFloat($("kg").value);
+      if (!(cm >= 50 && cm <= 260)) { err.textContent = "Enter a height between 50 and 260 cm."; return; }
+      if (!(kg >= 10 && kg <= 500)) { err.textContent = "Enter a weight between 10 and 500 kg."; return; }
+      heightM = cm / 100;
+      weightKg = kg;
+    } else {
+      var ft = parseFloat($("ft").value);
+      var inch = parseFloat($("in").value || "0");
+      var lb = parseFloat($("lb").value);
+      if (!(ft >= 1 && ft <= 8)) { err.textContent = "Enter feet between 1 and 8."; return; }
+      if (!(inch >= 0 && inch < 12)) { err.textContent = "Enter inches between 0 and 11.9."; return; }
+      if (!(lb >= 22 && lb <= 1100)) { err.textContent = "Enter a weight between 22 and 1100 lb."; return; }
+      heightM = (ft * 12 + inch) * 0.0254;
+      weightKg = lb * 0.45359237;
+    }
+
+    var bmi = weightKg / (heightM * heightM);
+    var c = category(bmi);
+
+    $("bmi").textContent = bmi.toFixed(1);
+    $("cat").textContent = c.name;
+    $("cat").style.color = c.color;
+    $("note").textContent = c.note;
+
+    var clamped = Math.min(Math.max(bmi, 10), 40);
+    $("marker").style.left = ((clamped - 10) / 30 * 100) + "%";
+
+    $("empty").hidden = true;
+    $("result").hidden = false;
+  }
+
+  function reset() {
+    ["cm", "kg", "ft", "in", "lb"].forEach(function (id) { $(id).value = ""; });
+    $("error").textContent = "";
+    $("result").hidden = true;
+    $("empty").hidden = false;
+  }
+
+  $("calc").addEventListener("click", calculate);
+  $("reset").addEventListener("click", reset);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") calculate();
+  });
+})();
+</script>
+</body>
+</html>
